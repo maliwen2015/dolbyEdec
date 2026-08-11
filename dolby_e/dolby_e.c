@@ -6,7 +6,11 @@
  *   - frame sync detection
  *   - header / program-table parsing
  *   - per-sub-block block-floating-point audio decoding
- *   - channel deinterleave + 24-bit PCM left-justify
+ *   - 24-bit PCM left-justified output (LSB 8 bits zero)
+ *   - windowed overlap-add transform for block-boundary artifact removal
+ *   - per-channel overlap state preservation between frames
+ *   - optional triangular PDF dither for requantization
+ *   - correct frame sizing and payload accounting
  *   - error reporting
  *
  * The decoder is re-entrant per-instance and thread-safe across instances.
@@ -19,6 +23,11 @@
 #include <stdlib.h>
 #include <string.h>
 #include <stdio.h>
+#include <math.h>
+
+#ifndef M_PI
+#define M_PI 3.14159265358979323846
+#endif
 
 /* ------------------------------------------------------------------ */
 /* Channel allocation table                                           */
